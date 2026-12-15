@@ -194,7 +194,7 @@ class _ControlConsoleScreenState extends State<ControlConsoleScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AdScreen Playout Port',
+                      'AdOrbit Playout Port',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: isPortrait ? 17 : 20,

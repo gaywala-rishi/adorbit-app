@@ -346,7 +346,7 @@ class _ProvisioningScreenState extends State<ProvisioningScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      _isManualMode ? 'Enterprise Association' : 'AdScreen Unregistered',
+                      _isManualMode ? 'Enterprise Association' : 'AdOrbit Unregistered',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -361,7 +361,7 @@ class _ProvisioningScreenState extends State<ProvisioningScreen> {
               Text(
                 _isManualMode
                     ? 'Input the verification tokens provided from your administrative dashboard to register this device.'
-                    : 'Pair this display to your AdScreen administrative cloud to start fullscreen broadcasting.',
+                    : 'Pair this display to your AdOrbit administrative cloud to start fullscreen broadcasting.',
                 style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 20),
@@ -433,7 +433,7 @@ class _ProvisioningScreenState extends State<ProvisioningScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          _isManualMode ? 'Enterprise Association' : 'AdScreen Board Unregistered',
+          _isManualMode ? 'Enterprise Association' : 'AdOrbit Board Unregistered',
           style: const TextStyle(
             color: Colors.white,
             fontSize: 20,
@@ -447,7 +447,7 @@ class _ProvisioningScreenState extends State<ProvisioningScreen> {
           child: Text(
             _isManualMode
                 ? 'Input the verification tokens provided from your administrative dashboard to register this device.'
-                : 'Pair this display to your AdScreen administrative cloud to start fullscreen broadcasting.',
+                : 'Pair this display to your AdOrbit administrative cloud to start fullscreen broadcasting.',
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.3),
           ),

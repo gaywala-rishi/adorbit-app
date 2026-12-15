@@ -571,7 +571,7 @@ class _DiagnosticsHUDState extends State<DiagnosticsHUD> with SingleTickerProvid
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'AdScreen DOOH Control Console',
+                  'AdOrbit Control Console',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: isNarrow ? 16 : 20,
