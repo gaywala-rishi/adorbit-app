@@ -6,7 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../core/services/playing_content_notifier.dart';
-import '../../core/services/socket_service.dart';
+import '../../core/services/realtime_service.dart';
 import '../../core/services/video_playback_policy.dart';
 import '../../data/local/isar_database_manager.dart';
 import '../../data/local/metrics_buffer_manager.dart';
@@ -138,7 +138,7 @@ class _ZonePlayerFrameState extends State<ZonePlayerFrame>
       content: content,
       owner: _trackerOwner,
     );
-    SocketService().emitPlaybackState(
+    RealtimeService().emitPlaybackState(
       regionId: widget.regionId,
       contentId: content.contentId,
       campaignId: content.campaignId,

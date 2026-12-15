@@ -15,7 +15,7 @@ import '../../domain/models/playlist_content.dart';
 import '../../domain/models/sync_batch_record.dart';
 import '../screens/provisioning_screen.dart';
 import '../../core/network/dio_client.dart';
-import '../../core/services/socket_service.dart';
+import '../../core/services/realtime_service.dart';
 import '../../data/remote/asset_download_manager.dart';
 
 class DiagnosticsHUD extends StatefulWidget {
@@ -692,7 +692,7 @@ class _DiagnosticsHUDState extends State<DiagnosticsHUD> with SingleTickerProvid
                   }
 
                   // Disconnect WebSocket
-                  SocketService().dispose();
+                  RealtimeService().dispose();
 
                   // Delete all cached videos/assets
                   await AssetDownloadManager.clearAllCachedAssets();

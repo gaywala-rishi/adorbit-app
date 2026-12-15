@@ -17,7 +17,7 @@ import '../widgets/system_marketing_video_player.dart';
 import '../../core/services/orientation_service.dart';
 import '../../core/services/offline_schedule_evaluator.dart';
 import '../../core/services/playing_content_notifier.dart';
-import '../../core/services/socket_service.dart';
+import '../../core/services/realtime_service.dart';
 import '../../core/services/playlist_update_notifier.dart';
 import '../../data/remote/asset_download_manager.dart';
 
@@ -66,7 +66,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _ensureAuthenticatedSocket(SecureStorageService secureStorage) async {
     final token = await secureStorage.getScreenToken();
     if (token != null) {
-      SocketService().initAuthenticatedSocket(
+      RealtimeService().initAuthenticatedSocket(
         token: token,
         onSyncCommand: () {
           debugPrint('[PlayerScreen] WebSocket command: SYNC content');
@@ -79,7 +79,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         onScreenUpdated: (data) async {
           debugPrint('[PlayerScreen] WebSocket event: screen:updated ($data)');
           if (data['status']?.toString() == 'inactive') {
-            SocketService().dispose();
+            RealtimeService().dispose();
             await AssetDownloadManager.clearAllCachedAssets();
             await IsarDatabaseManager.clearDatabase();
             await secureStorage.clearCredentials();
@@ -128,7 +128,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 401 || e.response?.statusCode == 403 || e.response?.statusCode == 404) {
-        SocketService().dispose();
+        RealtimeService().dispose();
         await secureStorage.clearCredentials();
         await OrientationService.resetToDefault();
         if (mounted) {
@@ -383,7 +383,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void dispose() {
     _syncTimer?.cancel();
     PlaylistUpdateNotifier.notifier.removeListener(_onPlaylistUpdated);
-    SocketService().dispose();
+    RealtimeService().dispose();
     super.dispose();
   }
 

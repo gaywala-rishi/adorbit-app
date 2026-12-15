@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'device_info_service.dart';
 import 'secure_storage_service.dart';
-import 'socket_service.dart';
+import 'realtime_service.dart';
 
 @pragma('vm:entry-point')
 class BackgroundServiceManager {
@@ -41,7 +41,7 @@ class BackgroundServiceManager {
     DartPluginRegistrant.ensureInitialized();
 
     final deviceInfo = DeviceInfoService();
-    final socketService = SocketService();
+    final socketService = RealtimeService();
 
     if (service is AndroidServiceInstance) {
       service.on('setAsForeground').listen((event) {

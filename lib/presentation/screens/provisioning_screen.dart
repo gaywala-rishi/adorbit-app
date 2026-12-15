@@ -5,7 +5,7 @@ import '../../core/services/orientation_service.dart';
 import '../../core/services/secure_storage_service.dart';
 import '../../core/services/device_info_service.dart';
 import '../../core/network/dio_client.dart';
-import '../../core/services/socket_service.dart';
+import '../../core/services/realtime_service.dart';
 import '../../data/local/isar_database_manager.dart';
 import '../../domain/models/screen_config.dart';
 
@@ -20,7 +20,7 @@ class _ProvisioningScreenState extends State<ProvisioningScreen> {
   final _dioClient = DioClient();
   final _secureStorage = SecureStorageService();
   final _deviceInfo = DeviceInfoService();
-  final _socketService = SocketService();
+  final _socketService = RealtimeService();
 
   String? _pairingCode;
   String? _serialNumber;
