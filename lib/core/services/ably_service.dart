@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:ably_flutter/ably_flutter.dart' as ably;
+import 'package:ably_pubsub_device_flutter/ably_pubsub_device_flutter.dart' as ably;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../network/dio_client.dart';

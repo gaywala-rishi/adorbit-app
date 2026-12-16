@@ -50,8 +50,7 @@ dependencies:
   socket_io_client: ^2.0.3
   youtube_player_iframe: ^6.0.2
   pointer_interceptor: ^0.10.1+2
-  ably_flutter: ^1.2.44
-
+  ably_pubsub_device_flutter: ^2.0.0
 dev_dependencies:
   flutter_launcher_icons: ^0.13.1
   flutter_test:
