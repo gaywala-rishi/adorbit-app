@@ -58,6 +58,9 @@ jobs:
           flutter build apk --release
           --dart-define=BACKEND_URL=https://adorbitapi.vercel.app/api/v1
           --dart-define=REALTIME_PROVIDER=ably
+          --dart-define=COS_REGION=${{ vars.COS_REGION || 'ap-hongkong' }}
+          --dart-define=COS_BUCKET=${{ vars.COS_BUCKET || 'itouch-csms-1257816844' }}
+          --dart-define=COS_UPLOAD_FOLDER=${{ vars.COS_UPLOAD_FOLDER || 'Test' }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

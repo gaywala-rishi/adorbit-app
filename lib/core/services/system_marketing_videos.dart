@@ -2,12 +2,29 @@ import 'orientation_service.dart';
 
 /// Remote COS locations and orientation mapping for system marketing fallback videos.
 class SystemMarketingVideos {
-  static const String landscapeUrl =
-      'https://itouch-csms-1257816844.cos.ap-hongkong.myqcloud.com/Test/Asset/SS_Landscape.mp4';
-  static const String portraitUrl =
-      'https://itouch-csms-1257816844.cos.ap-hongkong.myqcloud.com/Test/Asset/SS_Portrait.mp4';
+  static const String cosRegion = String.fromEnvironment(
+    'COS_REGION',
+    defaultValue: 'ap-hongkong',
+  );
+  static const String cosBucket = String.fromEnvironment(
+    'COS_BUCKET',
+    defaultValue: 'itouch-csms-1257816844',
+  );
+  static const String cosUploadFolder = String.fromEnvironment(
+    'COS_UPLOAD_FOLDER',
+    defaultValue: 'Test',
+  );
 
-  static const List<String> allUrls = [landscapeUrl, portraitUrl];
+  static String get _assetBaseUrl {
+    final trimmedFolder = cosUploadFolder.trim().replaceAll(RegExp(r'^/+|/+$'), '');
+    final prefix = trimmedFolder.isEmpty ? '' : '$trimmedFolder/';
+    return 'https://$cosBucket.cos.$cosRegion.myqcloud.com/${prefix}Asset';
+  }
+
+  static String get landscapeUrl => '$_assetBaseUrl/SS_Landscape.mp4';
+  static String get portraitUrl => '$_assetBaseUrl/SS_Portrait.mp4';
+
+  static List<String> get allUrls => [landscapeUrl, portraitUrl];
 
   /// Returns the portrait fallback URL when [rawOrientation] normalizes to
   /// `portrait`, otherwise returns the landscape fallback URL.
