@@ -12,8 +12,8 @@ import '../../core/services/system_marketing_videos.dart';
 class AssetDownloadManager {
   final Dio _dio = Dio();
   static const MethodChannel _storageChannel =
-      MethodChannel('com.example.adscreen_revenue/storage');
-  static const String _assetsFolderName = 'adscreen_assets';
+      MethodChannel('com.adorbit.app/storage');
+  static const String _assetsFolderName = 'adorbit_assets';
   static bool _permissionChecked = false;
   static final ValueNotifier<int> systemAssetsVersion = ValueNotifier<int>(0);
   static bool _isSyncingSystemAssets = false;
@@ -26,7 +26,7 @@ class AssetDownloadManager {
   /// Resolves the local directory where downloaded campaign media files are saved.
   ///
   /// On Android, uses `Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)`
-  /// with an app-owned `adscreen_assets` subfolder so cleanup/pruning never affects unrelated downloads.
+  /// with an app-owned `adorbit_assets` subfolder so cleanup/pruning never affects unrelated downloads.
   static Future<Directory> getAssetsDirectory() async {
     Directory? baseDir;
 

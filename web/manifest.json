@@ -1,6 +1,6 @@
 {
-    "name": "adscreen_revenue",
-    "short_name": "adscreen_revenue",
+    "name": "AdOrbit",
+    "short_name": "AdOrbit",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

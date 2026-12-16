@@ -15,7 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     companion object {
-        private const val STORAGE_CHANNEL = "com.example.adscreen_revenue/storage"
+        private const val STORAGE_CHANNEL = "com.adorbit.app/storage"
         private const val STORAGE_PERMISSION_REQUEST_CODE = 1001
     }
 

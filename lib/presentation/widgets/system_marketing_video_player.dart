@@ -10,7 +10,7 @@ import 'media_blur_transition.dart';
 /// Loops the orientation-matched system marketing video full-screen whenever
 /// no campaign content is scheduled on the screen.
 ///
-/// Prefers the locally cached file in `Downloads/adscreen_assets/` and falls
+/// Prefers the locally cached file in `Downloads/adorbit_assets/` and falls
 /// back to streaming the COS URL while triggering background offline caching.
 class SystemMarketingVideoPlayer extends StatefulWidget {
   final bool isMuted;
