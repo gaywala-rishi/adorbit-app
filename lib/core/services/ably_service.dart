@@ -12,7 +12,7 @@ class AblyService {
   factory AblyService() => _instance;
   AblyService._internal();
 
-  ably.Realtime? _realtime;
+  ably.PubSubClient? _realtime;
   String? _activeToken;
   String? _activeScreenId;
   bool _connected = false;
@@ -49,7 +49,7 @@ class AblyService {
     final normalizedSerial = serialNumber.trim().toUpperCase();
     final dio = DioClient().dio;
 
-    _realtime = ably.Realtime(
+    _realtime = ably.createClient(
       options: ably.ClientOptions(
         authCallback: (_) async {
           final resp = await dio.get(
@@ -102,7 +102,7 @@ class AblyService {
 
     final dio = DioClient().dio;
 
-    _realtime = ably.Realtime(
+    _realtime = ably.createClient(
       options: ably.ClientOptions(
         authCallback: (_) async {
           final resp = await dio.get(
