@@ -23,13 +23,47 @@ class AssetDownloadManager {
   int _activeDownloads = 0;
   static const int maxConcurrentDownloads = 2;
 
+  static Future<bool> _isDirectoryWritable(Directory dir) async {
+    try {
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      final probe = File(
+        '${dir.path}${Platform.pathSeparator}.adorbit_write_probe',
+      );
+      await probe.writeAsString('ok', flush: true);
+      if (await probe.exists()) {
+        await probe.delete();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<Directory> _getFallbackAssetsDirectory() async {
+    final fallbackBase =
+        (await getDownloadsDirectory()) ?? (await getApplicationSupportDirectory());
+    final fallbackDir =
+        Directory('${fallbackBase.path}${Platform.pathSeparator}$_assetsFolderName');
+    if (await _isDirectoryWritable(fallbackDir)) {
+      return fallbackDir;
+    }
+    final appSupport = await getApplicationSupportDirectory();
+    final appSupportAssets =
+        Directory('${appSupport.path}${Platform.pathSeparator}$_assetsFolderName');
+    if (!await appSupportAssets.exists()) {
+      await appSupportAssets.create(recursive: true);
+    }
+    return appSupportAssets;
+  }
+
   /// Resolves the local directory where downloaded campaign media files are saved.
   ///
-  /// On Android, uses `Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)`
-  /// with an app-owned `adorbit_assets` subfolder so cleanup/pruning never affects unrelated downloads.
+  /// On Android, prefers `Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)/adorbit_assets`
+  /// when writable, and falls back to app-private storage if Scoped Storage blocks access
+  /// (for example on fresh installs or reinstalls before all-files access is granted).
   static Future<Directory> getAssetsDirectory() async {
-    Directory? baseDir;
-
     if (!kIsWeb && Platform.isAndroid) {
       try {
         if (!_permissionChecked) {
@@ -39,7 +73,14 @@ class AssetDownloadManager {
         final downloadsPath =
             await _storageChannel.invokeMethod<String>('getPublicDownloadsDirectory');
         if (downloadsPath != null && downloadsPath.isNotEmpty) {
-          baseDir = Directory(downloadsPath);
+          final publicAssetsDir =
+              Directory('$downloadsPath${Platform.pathSeparator}$_assetsFolderName');
+          if (await _isDirectoryWritable(publicAssetsDir)) {
+            return publicAssetsDir;
+          }
+          debugPrint(
+            '[AssetDownloadManager] Public downloads dir not writable ($publicAssetsDir); using app-private storage.',
+          );
         }
       } on MissingPluginException catch (e) {
         debugPrint('[AssetDownloadManager] Storage channel unavailable, falling back: $e');
@@ -48,8 +89,19 @@ class AssetDownloadManager {
       }
     }
 
-    baseDir ??= (await getDownloadsDirectory()) ?? (await getApplicationSupportDirectory());
-    return Directory('${baseDir.path}${Platform.pathSeparator}$_assetsFolderName');
+    return _getFallbackAssetsDirectory();
+  }
+
+  static Future<List<Directory>> _getSearchDirectories() async {
+    final primary = await getAssetsDirectory();
+    final dirs = <Directory>[primary];
+    try {
+      final fallback = await _getFallbackAssetsDirectory();
+      if (fallback.path != primary.path) {
+        dirs.add(fallback);
+      }
+    } catch (_) {}
+    return dirs;
   }
 
   static String _fileNameForUrl(String url, String fallbackId) {
@@ -67,12 +119,13 @@ class AssetDownloadManager {
   }) async {
     if (url.trim().isEmpty) return null;
     try {
-      final assetsDir = await getAssetsDirectory();
-      final savePath =
-          '${assetsDir.path}${Platform.pathSeparator}${_fileNameForUrl(url, fallbackId)}';
-      final file = File(savePath);
-      if (await file.exists() && await file.length() > 0) {
-        return savePath;
+      final fileName = _fileNameForUrl(url, fallbackId);
+      for (final dir in await _getSearchDirectories()) {
+        final savePath = '${dir.path}${Platform.pathSeparator}$fileName';
+        final file = File(savePath);
+        if (await file.exists() && await file.length() > 0) {
+          return savePath;
+        }
       }
     } catch (_) {}
     return null;
@@ -152,11 +205,12 @@ class AssetDownloadManager {
   /// or returns `null` if it has not finished downloading yet.
   static Future<File?> getCachedSystemVideoFile(String? orientation) async {
     try {
-      final assetsDir = await getAssetsDirectory();
       final fileName = SystemMarketingVideos.fileNameForOrientation(orientation);
-      final file = File('${assetsDir.path}${Platform.pathSeparator}$fileName');
-      if (await file.exists() && await file.length() > 0) {
-        return file;
+      for (final dir in await _getSearchDirectories()) {
+        final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+        if (await file.exists() && await file.length() > 0) {
+          return file;
+        }
       }
     } catch (e) {
       debugPrint('[AssetDownloadManager] Failed to check cached system video: $e');
@@ -189,6 +243,7 @@ class AssetDownloadManager {
     String url, {
     required bool forceRefresh,
   }) async {
+    File? tempFile;
     try {
       final assetsDir = await getAssetsDirectory();
       if (!await assetsDir.exists()) {
@@ -203,7 +258,7 @@ class AssetDownloadManager {
       }
 
       final tempPath = '$savePath.tmp';
-      final tempFile = File(tempPath);
+      tempFile = File(tempPath);
       if (await tempFile.exists()) {
         await tempFile.delete();
       }
@@ -221,6 +276,11 @@ class AssetDownloadManager {
         await tempFile.delete();
       }
     } catch (e) {
+      if (tempFile != null && await tempFile.exists()) {
+        try {
+          await tempFile.delete();
+        } catch (_) {}
+      }
       debugPrint('[AssetDownloadManager] System video download failed ($url): $e');
     }
   }
@@ -284,11 +344,12 @@ class AssetDownloadManager {
 
   static Future<void> clearAllCachedAssets() async {
     try {
-      final assetsDir = await getAssetsDirectory();
-      if (await assetsDir.exists()) {
-        await assetsDir.delete(recursive: true);
-        debugPrint('[AssetDownloadManager] All cached assets deleted successfully.');
+      for (final assetsDir in await _getSearchDirectories()) {
+        if (await assetsDir.exists()) {
+          await assetsDir.delete(recursive: true);
+        }
       }
+      debugPrint('[AssetDownloadManager] All cached assets deleted successfully.');
     } catch (e) {
       debugPrint('[AssetDownloadManager] Failed to clear cached assets: $e');
     }

@@ -4,7 +4,18 @@ import 'package:adscreen_revenue/core/services/system_marketing_videos.dart';
 
 void main() {
   group('SystemMarketingVideos', () {
-    test('selects portrait COS URL and filename for portrait orientation', () {
+    test('uses versioned Cloudinary delivery URLs for landscape and portrait', () {
+      expect(
+        SystemMarketingVideos.landscapeUrl,
+        'https://res.cloudinary.com/glade-infotech/video/upload/v1797491886/SS_Landscape.mp4',
+      );
+      expect(
+        SystemMarketingVideos.portraitUrl,
+        'https://res.cloudinary.com/glade-infotech/video/upload/v1797491872/SS_Portrait.mp4',
+      );
+    });
+
+    test('selects portrait URL and filename for portrait orientation', () {
       expect(
         SystemMarketingVideos.urlForOrientation(OrientationService.portrait),
         SystemMarketingVideos.portraitUrl,

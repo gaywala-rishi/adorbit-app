@@ -2,25 +2,29 @@ import 'orientation_service.dart';
 
 /// Remote Cloudinary locations and orientation mapping for system marketing fallback videos.
 class SystemMarketingVideos {
-  static const String cloudinaryCloudName = String.fromEnvironment(
-    'CLOUDINARY_CLOUD_NAME',
-    defaultValue: 'glade-infotech',
+  static const String _defaultLandscapeUrl =
+      'https://res.cloudinary.com/glade-infotech/video/upload/v1797491886/SS_Landscape.mp4';
+  static const String _defaultPortraitUrl =
+      'https://res.cloudinary.com/glade-infotech/video/upload/v1797491872/SS_Portrait.mp4';
+
+  static const String _configuredLandscapeUrl = String.fromEnvironment(
+    'SYSTEM_LANDSCAPE_VIDEO_URL',
+    defaultValue: _defaultLandscapeUrl,
   );
-  static const String cloudinaryUploadFolder = String.fromEnvironment(
-    'CLOUDINARY_UPLOAD_FOLDER',
-    defaultValue: 'Adorbit',
+  static const String _configuredPortraitUrl = String.fromEnvironment(
+    'SYSTEM_PORTRAIT_VIDEO_URL',
+    defaultValue: _defaultPortraitUrl,
   );
 
-  static String get _assetBaseUrl {
-    final trimmedFolder =
-        cloudinaryUploadFolder.trim().replaceAll(RegExp(r'^/+|/+$'), '');
-    final prefix = trimmedFolder.isEmpty ? '' : '$trimmedFolder/';
-    return 'https://res.cloudinary.com/$cloudinaryCloudName/video/upload/${prefix}Asset';
+  static String get landscapeUrl {
+    final trimmed = _configuredLandscapeUrl.trim();
+    return trimmed.isEmpty ? _defaultLandscapeUrl : trimmed;
   }
 
-  static String get landscapeUrl => '$_assetBaseUrl/SS_Landscape.mp4';
-
-  static String get portraitUrl => '$_assetBaseUrl/SS_Portrait.mp4';
+  static String get portraitUrl {
+    final trimmed = _configuredPortraitUrl.trim();
+    return trimmed.isEmpty ? _defaultPortraitUrl : trimmed;
+  }
 
   static List<String> get allUrls => [landscapeUrl, portraitUrl];
 
