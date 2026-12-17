@@ -1,27 +1,25 @@
 import 'orientation_service.dart';
 
-/// Remote COS locations and orientation mapping for system marketing fallback videos.
+/// Remote Cloudinary locations and orientation mapping for system marketing fallback videos.
 class SystemMarketingVideos {
-  static const String cosRegion = String.fromEnvironment(
-    'COS_REGION',
-    defaultValue: 'ap-hongkong',
+  static const String cloudinaryCloudName = String.fromEnvironment(
+    'CLOUDINARY_CLOUD_NAME',
+    defaultValue: 'glade-infotech',
   );
-  static const String cosBucket = String.fromEnvironment(
-    'COS_BUCKET',
-    defaultValue: 'itouch-csms-1257816844',
-  );
-  static const String cosUploadFolder = String.fromEnvironment(
-    'COS_UPLOAD_FOLDER',
-    defaultValue: 'Test',
+  static const String cloudinaryUploadFolder = String.fromEnvironment(
+    'CLOUDINARY_UPLOAD_FOLDER',
+    defaultValue: 'Adorbit',
   );
 
   static String get _assetBaseUrl {
-    final trimmedFolder = cosUploadFolder.trim().replaceAll(RegExp(r'^/+|/+$'), '');
+    final trimmedFolder =
+        cloudinaryUploadFolder.trim().replaceAll(RegExp(r'^/+|/+$'), '');
     final prefix = trimmedFolder.isEmpty ? '' : '$trimmedFolder/';
-    return 'https://$cosBucket.cos.$cosRegion.myqcloud.com/${prefix}Asset';
+    return 'https://res.cloudinary.com/$cloudinaryCloudName/video/upload/${prefix}Asset';
   }
 
   static String get landscapeUrl => '$_assetBaseUrl/SS_Landscape.mp4';
+
   static String get portraitUrl => '$_assetBaseUrl/SS_Portrait.mp4';
 
   static List<String> get allUrls => [landscapeUrl, portraitUrl];
@@ -35,7 +33,7 @@ class SystemMarketingVideos {
         : landscapeUrl;
   }
 
-  /// Extracts the cached filename for a given COS asset URL.
+  /// Extracts the cached filename for a given remote asset URL.
   static String fileNameForUrl(String url) {
     final parsed = Uri.tryParse(url);
     if (parsed != null && parsed.pathSegments.isNotEmpty) {
